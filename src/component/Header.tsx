@@ -1,17 +1,17 @@
-import type { CartItem, Guitar } from "../types";
+import { useMemo } from "react";
+import type { CartItem } from "../types";
+import type { CartActions } from "../reducers/card-reducer";
 
 type HeaderProps = {
   cart : CartItem[]
-  removeFromCart : (id: Guitar['id']) => void
-  increasequantity : (id : Guitar['id']) => void
-  decreasequantities : (id : Guitar['id']) => void
-  cleanCart : () => void
-  isEmpty : boolean
-  cartTotal : number
+  dispatch : React.Dispatch<CartActions>
 }
 
-export default function Header({cart, removeFromCart, increasequantity, decreasequantities, cleanCart, isEmpty,cartTotal} : HeaderProps) {
-  
+   
+export default function Header({cart, dispatch} : HeaderProps) {
+
+   const isEmpty = useMemo(() => cart.length === 0 ,[cart]) 
+   const cartTotal = useMemo(() => cart.reduce((total,item) => total + (item.price * item.cantidad), 0 ),[cart])
 
   return (
     <header className="py-5 header">
@@ -63,16 +63,16 @@ export default function Header({cart, removeFromCart, increasequantity, decrease
                       <td>{guitar.name}</td>
                       <td className="fw-bold">{guitar.price}</td>
                       <td className="flex align-items-start gap-4">
-                        <button type="button" className="btn btn-dark" onClick={() => decreasequantities(guitar.id)}>
+                        <button type="button" className="btn btn-dark" onClick={() => { dispatch({type:'decrease-quantity', payload : {id : guitar.id}})}}>
                           -
                         </button>
                         {guitar.cantidad}
-                        <button type="button" className="btn btn-dark" onClick = {() => { increasequantity(guitar.id) }}>
+                        <button type="button" className="btn btn-dark" onClick = {() => {  dispatch({type:'increase-quantity',payload:{id : guitar.id}}) }}>
                           +
                         </button>
                       </td>
                       <td>
-                        <button className="btn btn-danger" type="button" onClick = {() => { removeFromCart(guitar.id) }}>
+                        <button className="btn btn-danger" type="button" onClick = {() => { dispatch({type:'remove-from-cart',payload:{id : guitar.id}}) }}>
                           X
                         </button>
                       </td>
@@ -89,7 +89,7 @@ export default function Header({cart, removeFromCart, increasequantity, decrease
                 }
                 
                 
-                <button className="btn btn-dark w-100 mt-3 p-2" onClick={cleanCart}>
+                <button className="btn btn-dark w-100 mt-3 p-2" onClick={() => { dispatch({type: 'clear-cart'})}}>
                   Vaciar Carrito
                 </button>
               </div>
